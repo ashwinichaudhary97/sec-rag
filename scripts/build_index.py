@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -8,14 +9,29 @@ import yaml
 from sentence_transformers import SentenceTransformer
 
 from sec_rag.chunking import chunk_document, token_count
+from sec_rag.parent_child import chunk_parent_child
 from sec_rag.retrieval import build_dense_index
 
 
+def write_jsonl(path, records):
+    with path.open("w", encoding="utf-8") as file:
+        for record in records:
+            file.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
 def main():
-    config = yaml.safe_load(Path("configs/baseline.yaml").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--config",
+        default="configs/baseline.yaml",
+    )
+    args = parser.parse_args()
+
+    config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
 
     settings = config["embedding"]
     limit = config["chunking"]["max_tokens"]
+    parent_limit = config["chunking"].get("parent_max_tokens")
 
     model = SentenceTransformer(
         settings["model_id"],
@@ -29,6 +45,7 @@ def main():
     manifest = json.loads(Path("data/manifest.json").read_text(encoding="utf-8"))
 
     chunks = []
+    parents = []
 
     for record in manifest:
         path = Path(record["parsed_path"])
@@ -39,15 +56,53 @@ def main():
 
         document = json.loads(content.decode("utf-8"))
 
-        chunks.extend(chunk_document(document, model.tokenizer, limit))
+        if parent_limit is not None:
+            document_parents, document_children = chunk_parent_child(
+                document,
+                model.tokenizer,
+                parent_limit=parent_limit,
+                child_limit=limit,
+            )
+
+            parents.extend(document_parents)
+            chunks.extend(document_children)
+        else:
+            chunks.extend(chunk_document(document, model.tokenizer, limit))
 
     if any(token_count(chunk["text"], model.tokenizer) > limit for chunk in chunks):
         raise ValueError("Chunk exceeds embedding token limit")
 
-    if len({chunk["chunk_id"] for chunk in chunks}) != len(chunks):
+    chunk_ids = {chunk["chunk_id"] for chunk in chunks}
+
+    if len(chunk_ids) != len(chunks):
         raise ValueError("Duplicate chunk IDs")
 
-    print("Chunks:", len(chunks), flush=True)
+    if parent_limit is not None:
+        parent_ids = {parent["chunk_id"] for parent in parents}
+
+        if len(parent_ids) != len(parents):
+            raise ValueError("Duplicate parent IDs")
+
+        if chunk_ids & parent_ids:
+            raise ValueError("Parent and child ID collision")
+
+        linked_ids = {chunk["parent_id"] for chunk in chunks}
+
+        if linked_ids != parent_ids:
+            raise ValueError("Invalid parent-child relationships")
+
+        if any(
+            token_count(parent["text"], model.tokenizer) > parent_limit
+            for parent in parents
+        ):
+            raise ValueError("Parent exceeds configured token limit")
+
+    print("Experiment:", config["experiment_id"], flush=True)
+    print("Indexed chunks:", len(chunks), flush=True)
+
+    if parent_limit is not None:
+        print("Parents:", len(parents), flush=True)
+
     print("Device:", model.device, flush=True)
 
     started = perf_counter()
@@ -69,9 +124,11 @@ def main():
     chunks_path = output / "chunks.jsonl"
     index_path = output / "index.faiss"
 
-    with chunks_path.open("w", encoding="utf-8") as file:
-        for chunk in chunks:
-            file.write(json.dumps(chunk, ensure_ascii=False) + "\n")
+    write_jsonl(chunks_path, chunks)
+
+    if parent_limit is not None:
+        parents_path = output / "parents.jsonl"
+        write_jsonl(parents_path, parents)
 
     faiss.write_index(index, str(index_path))
 
@@ -88,6 +145,10 @@ def main():
     print("Index size MiB:", round(index_path.stat().st_size / 2**20, 2))
     print("Saved index:", index_path)
     print("Saved chunks:", chunks_path)
+
+    if parent_limit is not None:
+        print("Saved parents:", parents_path)
+
     print("Index build: PASS")
 
 

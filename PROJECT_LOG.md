@@ -187,3 +187,14 @@ recall headroom and substantially increased CPU latency.
 
 Validation: 69 tests passed; development evaluation completed.
 Results: `results/E05/`
+
+## Parent-child chunking (E03)
+
+- Verified source-span integrity, content coverage and parent-child
+  relationships across the entire corpus.
+- Smaller children fragmented financial evidence. Parent expansion
+  recovered most of the lost coverage.
+- Retained direct chunking because parent-child retrieval offered
+  no clear overall advantage to justify its additional complexity.
+- Generation evaluation deferred; impact on answer quality remains
+  unknown.
