@@ -39,10 +39,19 @@ def main():
         device=settings["device"],
     )
 
+    if model.default_prompt_name is not None:
+        raise ValueError("Document embeddings must not use a default prompt")
+
     if limit > model.max_seq_length:
         raise ValueError("Chunk limit exceeds model sequence length")
 
     manifest = json.loads(Path("data/manifest.json").read_text(encoding="utf-8"))
+
+    source_experiment = config["chunking"].get("reuse_from")
+    if source_experiment and (
+        parent_limit is not None or source_experiment == config["experiment_id"]
+    ):
+        raise ValueError("Invalid direct chunk reuse configuration")
 
     chunks = []
     parents = []
@@ -53,6 +62,9 @@ def main():
 
         if hashlib.sha256(content).hexdigest() != record["parsed_sha256"]:
             raise ValueError(f"Corpus hash mismatch: {path}")
+
+        if source_experiment:
+            continue
 
         document = json.loads(content.decode("utf-8"))
 
@@ -68,6 +80,19 @@ def main():
             chunks.extend(document_children)
         else:
             chunks.extend(chunk_document(document, model.tokenizer, limit))
+
+    if source_experiment:
+        source_path = Path("data/indexes") / source_experiment / "chunks.jsonl"
+        source_bytes = source_path.read_bytes()
+        chunks = [
+            json.loads(line) for line in source_bytes.decode("utf-8").splitlines()
+        ]
+        if {chunk["accession"] for chunk in chunks} != {
+            record["accession"] for record in manifest
+        }:
+            raise ValueError("Reused chunks do not match corpus accessions")
+        if any("parent_id" in chunk for chunk in chunks):
+            raise ValueError("Expected direct chunks")
 
     if any(token_count(chunk["text"], model.tokenizer) > limit for chunk in chunks):
         raise ValueError("Chunk exceeds embedding token limit")
@@ -124,7 +149,10 @@ def main():
     chunks_path = output / "chunks.jsonl"
     index_path = output / "index.faiss"
 
-    write_jsonl(chunks_path, chunks)
+    if source_experiment:
+        chunks_path.write_bytes(source_bytes)
+    else:
+        write_jsonl(chunks_path, chunks)
 
     if parent_limit is not None:
         parents_path = output / "parents.jsonl"

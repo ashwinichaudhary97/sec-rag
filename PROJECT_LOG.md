@@ -198,3 +198,19 @@ Results: `results/E05/`
   no clear overall advantage to justify its additional complexity.
 - Generation evaluation deferred; impact on answer quality remains
   unknown.
+
+## Embedding comparison (E04)
+
+Verified byte-identical chunks and model-specific query formatting.
+
+| Metric | MiniLM | BGE-small |
+|---|---:|---:|
+| Recall@10 | 83.87% | 80.65% |
+| nDCG@10 | 0.6736 | 0.6706 |
+| p95 retrieval (ms) | 31.79 | 83.34 |
+| Index build (s) | 444.80 | 981.94 |
+
+Retained MiniLM for higher recall and lower computational cost.
+Deferred BGE-M3 due to resource constraints; performance untested.
+
+Results: `results/E04/`

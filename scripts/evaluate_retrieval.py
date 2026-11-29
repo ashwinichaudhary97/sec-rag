@@ -93,11 +93,29 @@ def main():
     if index.ntotal != len(chunks):
         raise ValueError("Index and chunk count mismatch")
 
+    query_prompt = settings.get("query_prompt")
+    prompt_options = (
+        {"prompts": {"query": query_prompt}, "default_prompt_name": "query"}
+        if query_prompt
+        else {}
+    )
+
     model = SentenceTransformer(
         settings["model_id"],
         revision=settings["revision"],
         device=settings["device"],
+        **prompt_options,
     )
+
+    if query_prompt:
+        for question in questions:
+            encoded = model.tokenizer(
+                query_prompt + question["question"],
+                add_special_tokens=True,
+                truncation=False,
+            )
+            if len(encoded["input_ids"]) > model.max_seq_length:
+                raise ValueError("Query exceeds embedding token limit")
 
     candidate_k = retrieval["candidate_k"]
     final_k = retrieval["final_k"]
