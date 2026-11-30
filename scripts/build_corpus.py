@@ -6,21 +6,22 @@ from pathlib import Path
 from sec_rag.ingestion import download_corpus
 from sec_rag.parsing import parse_filing
 
-CIKS = {
-    "AAPL": 320193,
-    "MSFT": 789019,
-    "NVDA": 1045810,
-    "GOOGL": 1652044,
-    "AMZN": 1018724,
-}
-
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
 
 
 def main() -> None:
     records = json.loads(Path("data/filings.json").read_text(encoding="utf-8"))
+
+    if not records:
+        raise ValueError("Empty filing selection")
+
+    accessions = {record["Accession"] for record in records}
+
+    if len(accessions) != len(records):
+        raise ValueError("Duplicate filing accessions")
 
     raw_dir = Path("data/raw")
     corpus_dir = Path("data/corpus")
@@ -29,19 +30,29 @@ def main() -> None:
     download_corpus(records, raw_dir)
 
     manifest = []
+    parser_version = version("sec2md")
 
-    for record in records:
-        raw = raw_dir / record["Document"]
-        parsed = corpus_dir / f"{raw.stem}.json"
-
-        fiscal_year = int(record["PeriodEnd"][:4])
+    for number, record in enumerate(records, start=1):
         accession = record["Accession"]
-        cik = CIKS[record["Ticker"]]
+        cik = record["CIK"]
+        fiscal_year = record["FiscalYear"]
+
+        raw = raw_dir / accession / record["Document"]
+        parsed = corpus_dir / accession / f"{raw.stem}.json"
+        parsed.parent.mkdir(parents=True, exist_ok=True)
+
+        print(
+            f"[{number}/{len(records)}] Parsing {record['Ticker']} FY{fiscal_year}",
+            flush=True,
+        )
 
         result = parse_filing(raw)
+
+        if not result["text"].strip() or not result["elements"]:
+            raise ValueError(f"Empty parsed filing: {accession}")
+
         result["metadata"] = {
             **record,
-            "FiscalYear": fiscal_year,
             "FilingType": "10-K",
         }
 
@@ -54,6 +65,7 @@ def main() -> None:
             {
                 "ticker": record["Ticker"],
                 "company": record["Company"],
+                "sector": record["Sector"],
                 "fiscal_year": fiscal_year,
                 "period_end": record["PeriodEnd"],
                 "filing_date": record["Filed"],
@@ -67,14 +79,14 @@ def main() -> None:
                 "parsed_path": parsed.as_posix(),
                 "raw_sha256": sha256(raw),
                 "parsed_sha256": sha256(parsed),
-                "parser_version": version("sec2md"),
+                "parser_version": parser_version,
             }
         )
 
-        print(f"Parsed: {raw.name}")
+        print(f"Parsed: {raw.name}", flush=True)
 
     Path("data/manifest.json").write_text(
-        json.dumps(manifest, indent=2),
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 

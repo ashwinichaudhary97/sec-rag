@@ -30,13 +30,7 @@ def download_filing(url: str, destination: Path) -> Path:
 def download_corpus(records: list[dict], raw_dir: Path) -> None:
     for record in records:
         accession = record["Accession"]
-        cik = {
-            "AAPL": 320193,
-            "MSFT": 789019,
-            "NVDA": 1045810,
-            "GOOGL": 1652044,
-            "AMZN": 1018724,
-        }[record["Ticker"]]
+        cik = record["CIK"]
         document = record["Document"]
 
         url = (
@@ -44,11 +38,11 @@ def download_corpus(records: list[dict], raw_dir: Path) -> None:
             f"{cik}/{accession.replace('-', '')}/{document}"
         )
 
-        destination = raw_dir / document
+        destination = raw_dir / accession / document
 
         if destination.exists() and destination.stat().st_size > 0:
-            print(f"Cached: {document}")
+            print(f"Cached: {document}", flush=True)
             continue
 
         download_filing(url, destination)
-        print(f"Downloaded: {document}")
+        print(f"Downloaded: {document}", flush=True)
