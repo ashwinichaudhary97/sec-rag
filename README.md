@@ -55,3 +55,21 @@ Evaluation used 100 frozen development questions, including
 | Recall@10 | 41.11% |
 | nDCG@10 | 0.3065 |
 | p95 latency | 64.15 ms |
+
+### E01 - BGE-base dense retrieval
+
+BGE-base-en-v1.5 with a 448-token chunk budget produced
+50,618 chunks using normalized embeddings and FAISS IndexFlatIP.
+Evaluation used the same frozen development dataset as E00.
+
+| Metric | Result |
+|---|---:|
+| **Recall@5** | **39.63%** |
+| nDCG@5 | 0.2858 |
+| Recall@10 | 46.85% |
+| nDCG@10 | 0.3257 |
+| p95 latency | 156.80 ms |
+
+Evidence availability increased from 78.76% to 87.61%.
+Table lookup remained the weakest category despite improved
+evidence coverage.
