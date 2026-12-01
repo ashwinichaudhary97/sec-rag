@@ -1,0 +1,21 @@
+experiment_id: E02
+parent_experiment: E01
+index_experiment: E01
+
+embedding:
+  model_id: BAAI/bge-base-en-v1.5
+  revision: a5beb1e3e68b9ab74eb54cfd186867f64f240e1a
+  device: cpu
+  batch_size: 32
+  normalize: true
+  query_prompt: "Represent this sentence for searching relevant passages: "
+
+chunking:
+  max_tokens: 448
+
+retrieval:
+  index_type: IndexFlatIP
+  method: hybrid
+  candidate_k: 20
+  final_k: 10
+  rrf_constant: 60

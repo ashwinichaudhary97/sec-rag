@@ -73,3 +73,21 @@ Evaluation used the same frozen development dataset as E00.
 Evidence availability increased from 78.76% to 87.61%.
 Table lookup remained the weakest category despite improved
 evidence coverage.
+
+### E02 - Hybrid retrieval
+
+BM25 and dense retrieval were combined using Reciprocal Rank
+Fusion (constant 60), with 20 candidates per retriever and
+10 final results. The E01 dense index was reused.
+
+| Metric | Result |
+|---|---:|
+| **Recall@5** | **52.78%** |
+| nDCG@5 | 0.3992 |
+| Recall@10 | 61.67% |
+| nDCG@10 | 0.4383 |
+| p95 latency | 1477.81 ms |
+
+Multi-hop retrieval showed the largest improvement in Recall@5.
+Table lookup recall remained unchanged, while retrieval latency
+increased substantially.

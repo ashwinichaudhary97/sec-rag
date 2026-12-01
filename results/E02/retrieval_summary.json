@@ -1,0 +1,85 @@
+{
+  "experiment_id": "E02",
+  "split": "dev",
+  "dataset_sha256": "bcf0d8392f88c6858b0ccb0e35e3dd7d5bacfc9dab227005ff6bb13cc1f6900b",
+  "config": {
+    "experiment_id": "E02",
+    "parent_experiment": "E01",
+    "index_experiment": "E01",
+    "embedding": {
+      "model_id": "BAAI/bge-base-en-v1.5",
+      "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+      "device": "cpu",
+      "batch_size": 32,
+      "normalize": true,
+      "query_prompt": "Represent this sentence for searching relevant passages: "
+    },
+    "chunking": {
+      "max_tokens": 448
+    },
+    "retrieval": {
+      "index_type": "IndexFlatIP",
+      "method": "hybrid",
+      "candidate_k": 20,
+      "final_k": 10,
+      "rrf_constant": 60
+    }
+  },
+  "indexed_chunks": 50618,
+  "overall": {
+    "questions": 100,
+    "answerable_questions": 90,
+    "p95_retrieval_ms": 1477.8126600198448,
+    "recall_at_5": 0.5277777777777778,
+    "recall_at_10": 0.6166666666666667,
+    "ndcg_at_5": 0.39917244740063396,
+    "ndcg_at_10": 0.43831616310746874
+  },
+  "by_category": {
+    "adversarial": {
+      "questions": 15,
+      "answerable_questions": 5,
+      "p95_retrieval_ms": 1453.066209913231,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.6,
+      "ndcg_at_5": 0.4386409636533409,
+      "ndcg_at_10": 0.4847132128744134
+    },
+    "exact_term": {
+      "questions": 15,
+      "answerable_questions": 15,
+      "p95_retrieval_ms": 1170.7454799907282,
+      "recall_at_5": 0.8,
+      "recall_at_10": 0.9333333333333333,
+      "ndcg_at_5": 0.6353443184191306,
+      "ndcg_at_10": 0.7108574393597675
+    },
+    "multi_hop": {
+      "questions": 20,
+      "answerable_questions": 20,
+      "p95_retrieval_ms": 1503.923510108143,
+      "recall_at_5": 0.525,
+      "recall_at_10": 0.65,
+      "ndcg_at_5": 0.3805535939998865,
+      "ndcg_at_10": 0.4250916605041386
+    },
+    "single_hop": {
+      "questions": 25,
+      "answerable_questions": 25,
+      "p95_retrieval_ms": 1087.5954200047997,
+      "recall_at_5": 0.74,
+      "recall_at_10": 0.86,
+      "ndcg_at_5": 0.5829318492279867,
+      "ndcg_at_10": 0.6336964501605936
+    },
+    "table_lookup": {
+      "questions": 25,
+      "answerable_questions": 25,
+      "p95_retrieval_ms": 1466.5326400194315,
+      "recall_at_5": 0.16,
+      "recall_at_10": 0.16,
+      "ndcg_at_5": 0.08071130243223995,
+      "ndcg_at_10": 0.08071130243223995
+    }
+  }
+}
