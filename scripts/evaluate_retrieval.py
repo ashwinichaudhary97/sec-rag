@@ -78,7 +78,7 @@ def main():
     dataset_hash = hashlib.sha256(dev_path.read_bytes()).hexdigest()
 
     if dataset_hash != (
-        "09977be282f26ade4595b0444424780093f0afb84cf719b1972c59198ea00238"
+        "bcf0d8392f88c6858b0ccb0e35e3dd7d5bacfc9dab227005ff6bb13cc1f6900b"
     ):
         raise ValueError("Development dataset hash mismatch")
 

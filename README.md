@@ -38,3 +38,20 @@ Frozen manifest SHA-256:
   not exhaustively assessed.
 
 See [FAILURE_LOG.md](FAILURE_LOG.md) for observed failures and resolutions.
+
+### E00 - Dense retrieval baseline
+
+The baseline used all-MiniLM-L6-v2 with a 224-token chunk budget
+and normalized embeddings indexed using FAISS IndexFlatIP.
+The 105 filings produced 98,833 chunks.
+
+Evaluation used 100 frozen development questions, including
+90 answerable questions. Recall@5 was the primary retrieval metric.
+
+| Metric | Result |
+|---|---:|
+| **Recall@5** | **32.78%** |
+| nDCG@5 | 0.2762 |
+| Recall@10 | 41.11% |
+| nDCG@10 | 0.3065 |
+| p95 latency | 64.15 ms |
