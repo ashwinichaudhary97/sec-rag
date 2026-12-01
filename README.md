@@ -110,3 +110,22 @@ The E02 hybrid configuration was retained.
 Metadata filtering improved retrieval quality and reduced latency.
 Table lookup showed the largest improvement but remained the
 weakest category. One multi-year filing constraint was not extracted.
+
+### E04 - Cross-encoder reranking
+
+The E03 retrieval pipeline was extended with
+cross-encoder/ms-marco-MiniLM-L-6-v2, reranking 20 candidates
+before selecting the final 10.
+
+| Metric | Result |
+|---|---:|
+| **Recall@5** | **65.37%** |
+| nDCG@5 | 0.5689 |
+| Recall@10 | 71.11% |
+| nDCG@10 | 0.6069 |
+| p95 latency | 4225.46 ms |
+| Constraint accuracy | 99.00% |
+
+Reranking reduced aggregate retrieval quality and increased
+p95 latency by 24.44 times. E03 was retained as the retrieval
+configuration.

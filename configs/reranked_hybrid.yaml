@@ -1,0 +1,27 @@
+experiment_id: E04
+parent_experiment: E03
+index_experiment: E01
+
+embedding:
+  model_id: BAAI/bge-base-en-v1.5
+  revision: a5beb1e3e68b9ab74eb54cfd186867f64f240e1a
+  device: cpu
+  batch_size: 32
+  normalize: true
+  query_prompt: "Represent this sentence for searching relevant passages: "
+
+chunking:
+  max_tokens: 448
+
+retrieval:
+  index_type: IndexFlatIP
+  method: filtered_hybrid
+  candidate_k: 20
+  final_k: 10
+  rrf_constant: 60
+
+reranking:
+  model_id: cross-encoder/ms-marco-MiniLM-L-6-v2
+  revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+  device: cpu
+  batch_size: 8

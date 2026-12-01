@@ -30,13 +30,37 @@ def rerank(
         return_attention_mask=False,
     )
 
-    lengths = [len(ids) for ids in encoded["input_ids"]]
+    for position, ids in enumerate(encoded["input_ids"]):
+        if len(ids) <= model.max_seq_length:
+            continue
 
-    if max(lengths) > model.max_seq_length:
-        raise ValueError(
-            f"Question-chunk pair exceeds cross-encoder limit: "
-            f"{max(lengths)} > {model.max_seq_length}"
+        passage = model.tokenizer(
+            texts[position],
+            add_special_tokens=False,
+            return_offsets_mapping=True,
+            truncation=False,
         )
+
+        excess = len(ids) - model.max_seq_length
+        keep = len(passage["input_ids"]) - excess
+
+        if keep <= 0:
+            raise ValueError("Question leaves no room for passage")
+
+        end = passage["offset_mapping"][keep - 1][1]
+        texts[position] = texts[position][:end]
+
+    verified = model.tokenizer(
+        questions,
+        texts,
+        add_special_tokens=True,
+        truncation=False,
+        padding=False,
+        return_attention_mask=False,
+    )
+
+    if any(len(ids) > model.max_seq_length for ids in verified["input_ids"]):
+        raise ValueError("Question-chunk pair exceeds cross-encoder limit")
 
     pairs = list(zip(questions, texts))
 

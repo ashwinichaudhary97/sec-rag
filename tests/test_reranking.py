@@ -10,12 +10,21 @@ class FakeCrossEncoder:
     def __init__(self, scores, pair_length=20):
         self.scores = scores
         self.pair_length = pair_length
+        self.pairs = []
 
-    def tokenizer(self, questions, texts, **kwargs):
+    def tokenizer(self, questions, texts=None, **kwargs):
         assert kwargs["truncation"] is False
-        return {"input_ids": [[0] * self.pair_length for _ in texts]}
+
+        if texts is None:
+            return {
+                "input_ids": list(range(len(questions))),
+                "offset_mapping": [(i, i + 1) for i in range(len(questions))],
+            }
+
+        return {"input_ids": [[0] * (self.pair_length + len(text)) for text in texts]}
 
     def predict(self, pairs, **kwargs):
+        self.pairs = pairs
         return np.asarray(self.scores)
 
 
@@ -45,7 +54,6 @@ def candidates():
 
 def test_reranking_and_cutoff(candidates):
     model = FakeCrossEncoder([-2.0, 5.0, 1.0])
-
     results = rerank("Question", candidates, model, k=2)
 
     assert [item["chunk_id"] for item in results] == ["C2", "C3"]
@@ -54,7 +62,6 @@ def test_reranking_and_cutoff(candidates):
 
 def test_metadata_preserved(candidates):
     model = FakeCrossEncoder([1.0, 5.0, 0.0])
-
     result = rerank("Question", candidates, model, k=1)[0]
 
     assert result["source_spans"] == candidates[1]["source_spans"]
@@ -64,7 +71,6 @@ def test_metadata_preserved(candidates):
 
 def test_equal_scores_preserve_order(candidates):
     model = FakeCrossEncoder([1.0, 1.0, 1.0])
-
     results = rerank("Question", candidates, model)
 
     assert [item["chunk_id"] for item in results] == ["C1", "C2", "C3"]
@@ -74,10 +80,26 @@ def test_empty_candidates():
     assert rerank("Question", [], FakeCrossEncoder([])) == []
 
 
-def test_oversized_pair_rejected(candidates):
-    model = FakeCrossEncoder([1.0, 2.0, 3.0], pair_length=513)
+def test_oversized_passage_truncated(candidates):
+    model = FakeCrossEncoder([1.0, 2.0, 3.0], pair_length=505)
+    results = rerank("Question", candidates, model)
 
-    with pytest.raises(ValueError, match="exceeds cross-encoder limit"):
+    for question, text in model.pairs:
+        assert question == "Question"
+        assert len(text) == 7
+
+    originals = {item["chunk_id"]: item for item in candidates}
+
+    for result in results:
+        original = originals[result["chunk_id"]]
+        assert result["text"] == original["text"]
+        assert result["source_spans"] == original["source_spans"]
+
+
+def test_question_leaves_no_passage_room(candidates):
+    model = FakeCrossEncoder([1.0, 2.0, 3.0], pair_length=512)
+
+    with pytest.raises(ValueError, match="leaves no room"):
         rerank("Question", candidates, model)
 
 
