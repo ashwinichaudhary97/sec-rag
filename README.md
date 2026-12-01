@@ -91,3 +91,22 @@ Fusion (constant 60), with 20 candidates per retriever and
 Multi-hop retrieval showed the largest improvement in Recall@5.
 Table lookup recall remained unchanged, while retrieval latency
 increased substantially.
+
+### E03 - Filtered hybrid retrieval
+
+Company and filing-year constraints were extracted using
+rule-based metadata matching and applied before retrieval.
+The E02 hybrid configuration was retained.
+
+| Metric | Result |
+|---|---:|
+| **Recall@5** | **69.44%** |
+| nDCG@5 | 0.5995 |
+| Recall@10 | 77.22% |
+| nDCG@10 | 0.6365 |
+| p95 latency | 172.92 ms |
+| Constraint accuracy | 99.00% |
+
+Metadata filtering improved retrieval quality and reduced latency.
+Table lookup showed the largest improvement but remained the
+weakest category. One multi-year filing constraint was not extracted.

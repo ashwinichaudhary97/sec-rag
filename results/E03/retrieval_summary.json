@@ -1,0 +1,91 @@
+{
+  "experiment_id": "E03",
+  "split": "dev",
+  "dataset_sha256": "bcf0d8392f88c6858b0ccb0e35e3dd7d5bacfc9dab227005ff6bb13cc1f6900b",
+  "config": {
+    "experiment_id": "E03",
+    "parent_experiment": "E02",
+    "index_experiment": "E01",
+    "embedding": {
+      "model_id": "BAAI/bge-base-en-v1.5",
+      "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+      "device": "cpu",
+      "batch_size": 32,
+      "normalize": true,
+      "query_prompt": "Represent this sentence for searching relevant passages: "
+    },
+    "chunking": {
+      "max_tokens": 448
+    },
+    "retrieval": {
+      "index_type": "IndexFlatIP",
+      "method": "filtered_hybrid",
+      "candidate_k": 20,
+      "final_k": 10,
+      "rrf_constant": 60
+    }
+  },
+  "indexed_chunks": 50618,
+  "overall": {
+    "questions": 100,
+    "answerable_questions": 90,
+    "p95_retrieval_ms": 172.91793986223638,
+    "recall_at_5": 0.6944444444444444,
+    "recall_at_10": 0.7722222222222223,
+    "ndcg_at_5": 0.5994663579488684,
+    "ndcg_at_10": 0.6365013355940347,
+    "constraint_accuracy": 0.99
+  },
+  "by_category": {
+    "adversarial": {
+      "questions": 15,
+      "answerable_questions": 5,
+      "p95_retrieval_ms": 160.7400399865582,
+      "recall_at_5": 0.5,
+      "recall_at_10": 0.8,
+      "ndcg_at_5": 0.449260477748146,
+      "ndcg_at_10": 0.5555387261020147,
+      "constraint_accuracy": 1.0
+    },
+    "exact_term": {
+      "questions": 15,
+      "answerable_questions": 15,
+      "p95_retrieval_ms": 150.0450800405815,
+      "recall_at_5": 0.9333333333333333,
+      "recall_at_10": 1.0,
+      "ndcg_at_5": 0.7833479123687236,
+      "ndcg_at_10": 0.8547018453041048,
+      "constraint_accuracy": 1.0
+    },
+    "multi_hop": {
+      "questions": 20,
+      "answerable_questions": 20,
+      "p95_retrieval_ms": 179.48709998745474,
+      "recall_at_5": 0.625,
+      "recall_at_10": 0.8,
+      "ndcg_at_5": 0.5407652619817115,
+      "ndcg_at_10": 0.6026279396171031,
+      "constraint_accuracy": 0.95
+    },
+    "single_hop": {
+      "questions": 25,
+      "answerable_questions": 25,
+      "p95_retrieval_ms": 144.8642599862069,
+      "recall_at_5": 0.9,
+      "recall_at_10": 0.9,
+      "ndcg_at_5": 0.7890946185816918,
+      "ndcg_at_10": 0.8017728150926128,
+      "constraint_accuracy": 1.0
+    },
+    "table_lookup": {
+      "questions": 25,
+      "answerable_questions": 25,
+      "p95_retrieval_ms": 171.06827995739874,
+      "recall_at_5": 0.44,
+      "recall_at_10": 0.48,
+      "ndcg_at_5": 0.37651121747800187,
+      "ndcg_at_10": 0.3836007889493638,
+      "constraint_accuracy": 1.0
+    }
+  }
+}
